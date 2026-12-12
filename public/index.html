@@ -112,7 +112,7 @@ async function runAgent(){
   const p=$('plan');if(p){p.disabled=false;p.textContent='Check with agent'}
 }
 function connect(){const u=$('apiurl').value.trim();if(!/^https?:\/\//.test(u))return;try{localStorage.setItem('fx_api',u)}catch(e){}setApi(u)}
-(function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('fx_api',q)}else if(!u)u=localStorage.getItem('fx_api')||''}catch(e){}api=u.replace(/\/$/,'');$('wo').value=DOMAIN.SAMPLE.examples[0].text;check()})();
+(function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('fx_api',q)}else if(!u)u=localStorage.getItem('fx_api')||''}catch(e){}api=u.replace(/\/$/,'');if(!api){fetch(location.origin+'/api/agent').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&typeof j.enabled==='boolean')setApi(location.origin)}).catch(function(){})}$('wo').value=DOMAIN.SAMPLE.examples[0].text;check()})();
 </script>
 </body>
 </html>
