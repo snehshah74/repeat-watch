@@ -1,15 +1,3 @@
-{
-  "name": "repeat-watch",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "test": "node test/run.js && node test/agent-test.js",
-    "samples": "node samples/generate.js",
-    "build": "node build-pages.js",
-    "start": "node server.js",
-    "digest": "node scripts/digest.js"
-  },
-  "engines": {
-    "node": ">=18"
-  }
-}
+{ "name": "fexa-desk", "version": "1.0.0", "private": true, "description": "Work order desk: duplicate check, repeat-visit risk and a verified-visit checklist for a new facilities work order, with an agent.",
+  "scripts": { "build": "node build-pages.js", "test": "node test/run.js && node test/agent.js", "start": "node build-pages.js && node server.js" },
+  "engines": { "node": ">=18" } }
