@@ -56,14 +56,25 @@ pre{margin:0;white-space:pre-wrap;font:400 14.5px/1.55 var(--mono);background:#f
 .planout{margin-top:12px;display:none;background:#F1F1EC;border:1px solid var(--line);padding:12px 16px}
 details.conn{margin-top:14px;font-size:14px;color:var(--mut)}details summary{cursor:pointer}
 .ft{color:var(--mut);font-size:14px;max-width:60em;margin:6px 0 0}
-@media(max-width:800px){.wrap{padding:20px 14px 48px}.slip>.in{padding:16px 16px}.tag{padding:8px 16px}.fields{grid-template-columns:1fr 1fr}.mini{grid-template-columns:1fr}.vis{grid-template-columns:70px 1fr}.vis .n{grid-column:1/-1}.ax{display:none}header{padding:16px 16px 14px}header h1{font-size:26px}.slip:before,.slip:after{display:none}}
+.fields.f4{grid-template-columns:repeat(4,1fr)}.fld select{font:700 18px var(--disp);border:2px solid var(--ink);background:#fff;padding:4px 8px}
+.cl{padding:14px 0;border-bottom:1px dashed var(--line)}.cl:last-child{border-bottom:0}.cth{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}.cth b{font-size:17px}.cth span{font:500 13px var(--mono);color:var(--mut)}
+.ctl{margin:16px 8px 6px}.cax{display:flex;justify-content:space-between;font:400 12px var(--mono);color:var(--mut);margin:8px 0 0}.cmeta{font-size:15px;margin:8px 0}.upx{font-size:14px;color:var(--mut);margin:8px 0 0}
+.vtab{width:100%;border-collapse:collapse;font-size:15px}.vtab td,.vtab th{text-align:left;padding:7px 8px;border-bottom:1px dashed var(--line)}.vtab th{font:500 12px var(--mono);color:var(--mut)}.vtab td.n{font-family:var(--mono)}
+.upr input[type=url]{height:42px;border:2px solid var(--ink);background:#fff;padding:0 12px;min-width:0;flex:1 1 220px;font-weight:500}.drag{outline:4px dashed var(--ink);outline-offset:4px}
+@media(max-width:800px){.fields.f4{grid-template-columns:1fr 1fr}.wrap{padding:20px 14px 48px}.slip>.in{padding:16px 16px}.tag{padding:8px 16px}.fields{grid-template-columns:1fr 1fr}.mini{grid-template-columns:1fr}.vis{grid-template-columns:70px 1fr}.vis .n{grid-column:1/-1}.ax{display:none}header{padding:16px 16px 14px}header h1{font-size:26px}.slip:before,.slip:after{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header><h1>Work order desk</h1><p>Check a new work order before anyone is dispatched</p></header>
 <div class="wrap">
-  <section class="slip"><div class="tag"><b>Intake</b><span>paste what the store sent</span></div><div class="in">
+  <section class="slip" id="up"><div class="tag"><b>Your work orders</b><span id="upstat">nothing uploaded yet</span></div><div class="in">
+    <p class="ft" style="margin:0 0 12px">Upload an export from your work order system as a CSV. Column names are matched for you. The report below and the order checker both run on your file.</p>
+    <div class="row upr" style="margin-top:0"><label class="btn pri" for="wofile">Upload CSV</label><input type="file" id="wofile" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden><input type="url" id="wolink" placeholder="or a link to a CSV" aria-label="Link to a CSV"><button class="btn" id="wogo" type="button">Load link</button><button class="btn" id="wosamp" type="button">Use a sample export</button><button class="btn" id="woclr" type="button" style="display:none">Remove file</button></div>
+    <p class="err" id="uperr"></p><div id="mapnote"></div>
+  </div></section>
+  <div id="rep"></div>
+  <section class="slip"><div class="tag"><b>Intake</b><span id="srcnote">checks run on invented sample history</span></div><div class="in">
     <label for="wo" class="sr" style="position:absolute;left:-9999px">Work order text</label>
     <textarea id="wo" placeholder="For example: Store 0417, the walk-in cooler is at 46 degrees and product is warming."></textarea>
     <div class="row"><button class="btn pri" id="check">Check work order</button><span style="font-size:14px;color:var(--mut)">or try one:</span></div>
@@ -76,10 +87,58 @@ details.conn{margin-top:14px;font-size:14px;color:var(--mut)}details summary{cur
 /*BUNDLE*/
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let api='',acode='',cur=null,agentRes=null,exOn='E1';
+let orders=null,srcLabel='',winDays=30,repRes=null;
+const todayStr=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
+const m0=n=>'$'+Math.round(n).toLocaleString('en-US'),fd=d=>{const x=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)));return x.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
+const dn=d=>Math.floor(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5);
+const lsg=k=>{try{return localStorage.getItem('fx_'+k)||''}catch(e){return ''}},lss=(k,v)=>{try{if(v)localStorage.setItem('fx_'+k,v);else localStorage.removeItem('fx_'+k)}catch(e){}};
+function userData(){return orders?DOMAIN.toData(orders,todayStr(),'',1e9):undefined}
+function loadExport(text,label,link){
+  const p=DOMAIN.parseOrders(text),e=$('uperr');
+  if(p.error){e.textContent=p.error;e.style.display='block';return false}
+  e.style.display='none';orders=p.orders;srcLabel=label;
+  $('upstat').textContent=label+', '+p.orders.length.toLocaleString()+' orders'+(p.skipped?' ('+p.skipped+' rows skipped)':'');$('woclr').style.display='';
+  const L={store:'store',id:'order id',opened:'created',done:'completed',status:'status',trade:'category',asset:'equipment',vendor:'vendor',cost:'cost',summary:'description'};
+  $('mapnote').innerHTML='<details class="conn"><summary>Matched columns</summary><p class="upx">'+Object.keys(p.mapping).map(f=>esc(p.mapping[f])+' as '+L[f]).join(', ')+'.'+(p.mapping.cost?'':' No cost column found, so costs show as unknown.')+'</p></details>';
+  $('srcnote').textContent='checks run on '+label;
+  lss('data',text.length<4e6?text:'');lss('label',label);lss('link',link||'');
+  report();if($('wo').value.trim()){try{check()}catch(x){}}
+  return true}
+function clearExport(){orders=null;srcLabel='';$('upstat').textContent='nothing uploaded yet';$('woclr').style.display='none';$('mapnote').innerHTML='';$('rep').innerHTML='';$('srcnote').textContent='checks run on invented sample history';$('wolink').value='';lss('data','');lss('label','');lss('link','');if($('wo').value.trim()){try{check()}catch(x){}}}
+function report(){
+  if(!orders){$('rep').innerHTML='';return}
+  const R=DOMAIN.repeatReport(orders,todayStr(),{window:winDays});repRes=R;
+  let h='<section class="slip"><div class="tag"><b>Repeat visits</b><span>'+R.visits.toLocaleString()+' completed visits, '+(R.from?fd(R.from)+' to '+fd(R.to):'no dates')+'</span></div><div class="in">';
+  h+='<dl class="fields f4" style="margin:0 0 16px"><div class="fld"><dt>Repeat visits</dt><dd>'+R.repeatVisits+'<small>'+(R.share*100).toFixed(0)+'% of visits</small></dd></div><div class="fld"><dt>Spent on repeat visits</dt><dd>'+(R.hasCost?m0(R.repeatCost):'unknown')+'<small>'+(R.hasCost?'the second visit onward':'no cost column')+'</small></dd></div><div class="fld"><dt>Problems that came back</dt><dd>'+R.clusters.length+'<small>same store, trade and equipment</small></dd></div><div class="fld"><dt>Counts as a repeat if within</dt><dd><select id="win" aria-label="Repeat window">'+[14,30,60].map(n=>'<option value="'+n+'"'+(n===winDays?' selected':'')+'>'+n+' days</option>').join('')+'</select></dd></div></dl>';
+  if(!R.clusters.length)h+='<div class="verdict none">No problem came back within '+winDays+' days in this file.</div>';
+  R.clusters.slice(0,8).forEach((c,i)=>{const a=dn(c.visits[0].date),sp=Math.max(c.span,1);
+    h+='<div class="cl"><div class="cth"><b>'+esc(c.store)+', '+esc(c.label)+(c.asset?', '+esc(c.asset):'')+'</b><span>'+c.count+' visits in '+c.span+' days</span></div><div class="ctl"><div class="track" style="margin:0">'+c.visits.map(v=>'<i title="'+esc(fd(v.date)+(v.vendor?', '+v.vendor:''))+'" style="left:'+((dn(v.date)-a)/sp*100)+'%"></i>').join('')+'</div></div><div class="cax"><span>'+fd(c.visits[0].date)+'</span><span>'+fd(c.visits[c.visits.length-1].date)+'</span></div><div class="cmeta">'+(c.vendors.length?esc(c.vendors.join(', '))+(c.sameVendor?' sent every time':''):'vendor not given')+(R.hasCost&&c.repeatCost?', repeat visits cost <b>'+m0(c.repeatCost)+'</b>':'')+'</div><button class="btn sm cpn" data-i="'+i+'">Copy a note for the vendor manager</button></div>'});
+  if(R.clusters.length>8)h+='<p class="upx">Showing 8 of '+R.clusters.length+'. The download has all of them.</p>';
+  h+='<div class="row"><button class="btn sm" id="dlc">Download all as CSV</button></div></div></section>';
+  if(R.vendors.length||R.stores.length){h+='<section class="slip"><div class="tag"><b>Where it comes back</b><span>vendors with 5 or more visits, and stores</span></div><div class="in">';
+    if(R.vendors.length)h+='<table class="vtab"><tr><th>Vendor</th><th>Visits</th><th>Came back after</th><th>Share</th></tr>'+R.vendors.slice(0,6).map(v=>'<tr><td>'+esc(v.vendor)+'</td><td class="n">'+v.visits+'</td><td class="n">'+v.callbacks+'</td><td class="n">'+(v.rate*100).toFixed(0)+'%</td></tr>').join('')+'</table><p class="upx">"Came back after" counts visits that were followed by another visit for the same problem within '+winDays+' days. It does not prove the first fix was wrong.</p>';
+    if(R.stores.length)h+='<p style="margin:14px 0 0"><b>Most repeats by store:</b> '+R.stores.map(x=>esc(x.store)+' ('+x.repeats+')').join(', ')+'</p>';
+    h+='</div></section>'}
+  $('rep').innerHTML=h;
+  $('win').onchange=e=>{winDays=+e.target.value;report()};
+  document.querySelectorAll('.cpn').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(DOMAIN.clusterNote(R.clusters[+b.dataset.i]))}catch(e){}b.textContent='Copied';setTimeout(()=>b.textContent='Copy a note for the vendor manager',1200)});
+  $('dlc').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',rows=[['store','trade','equipment','visits','span_days','vendors','repeat_cost','first_visit','last_visit']].concat(R.clusters.map(c=>[c.store,c.label,c.asset,c.count,c.span,c.vendors.join('; '),c.repeatCost,c.visits[0].date,c.last]));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='repeat-visits.csv';a.click()}
+}
+function readFile(f){if(!f)return;if(f.size>6e6){$('uperr').textContent='That file is over 6 MB. Export a shorter date range.';$('uperr').style.display='block';return}f.text().then(t=>loadExport(t,f.name,'')).catch(()=>{$('uperr').textContent='Could not read that file.';$('uperr').style.display='block'})}
+function readLink(u){u=(u||'').trim();const e=$('uperr');if(!/^https?:\/\//i.test(u)){e.textContent='Paste a full link that starts with https://';e.style.display='block';return Promise.resolve(false)}
+  return fetch(u).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{if(/^\s*<(!doctype|html)/i.test(t)){e.textContent='That link opens a web page, not a CSV. In Google Sheets use File, Share, Publish to web, then choose CSV.';e.style.display='block';return false}return loadExport(t,u.replace(/^https?:\/\//,'').slice(0,60),u)}).catch(()=>{e.textContent='The browser could not read that link. Publish the sheet as CSV or upload the file instead.';e.style.display='block';return false})}
+$('wofile').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};
+$('wogo').onclick=()=>readLink($('wolink').value);$('wolink').onkeydown=e=>{if(e.key==='Enter')readLink($('wolink').value)};
+$('wosamp').onclick=()=>loadExport(DOMAIN.sampleCSV(todayStr()),'Sample export (invented)','');
+$('woclr').onclick=clearExport;
+['dragenter','dragover'].forEach(n=>document.addEventListener(n,e=>{if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0){e.preventDefault();$('up').classList.add('drag')}}));
+['dragleave','drop'].forEach(n=>document.addEventListener(n,e=>{if(n==='drop'||!e.relatedTarget)$('up').classList.remove('drag')}));
+document.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f){e.preventDefault();readFile(f)}});
+
 $('chips').innerHTML=DOMAIN.SAMPLE.examples.map(e=>'<button class="ex" data-id="'+e.id+'">'+esc(e.label)+'</button>').join('');
 document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{const e=DOMAIN.SAMPLE.examples.find(x=>x.id===b.dataset.id);exOn=e.id;$('wo').value=e.text;check()});
 $('check').onclick=()=>{exOn='';check()};
-function check(){const t=$('wo').value;document.querySelectorAll('.ex').forEach(b=>b.classList.toggle('on',b.dataset.id===exOn));const p=DOMAIN.prepare({text:t});if(p.error){const e=$('err');e.textContent=p.error;e.style.display='block';return}$('err').style.display='none';cur=p.ctx;agentRes=null;draw()}
+function check(){const t=$('wo').value;document.querySelectorAll('.ex').forEach(b=>b.classList.toggle('on',b.dataset.id===exOn));const p=DOMAIN.prepare({text:t,data:userData()});if(p.error){const e=$('err');e.textContent=p.error;e.style.display='block';return}$('err').style.display='none';cur=p.ctx;agentRes=null;draw()}
 function draw(){
   const r=agentRes?agentRes.review:cur.rules,A=agentRes;
   const slips=[];
@@ -105,7 +164,7 @@ async function runAgent(){
   const msg=$('amsg');msg.style.display='none';
   if(!api){agentRes={source:'rules',review:cur.rules,trace:[],answer:''};draw();return}
   $('plan').disabled=true;$('plan').textContent='Checking…';
-  try{const r=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:cur.text,question:$('q').value,code:$('code').value})}),j=await r.json();
+  try{const r=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:cur.text,question:$('q').value,code:$('code').value,data:orders?DOMAIN.toData(orders,todayStr(),cur.rules.store):undefined})}),j=await r.json();
     if(!r.ok){msg.textContent=j.error||'Something went wrong.';msg.style.display='block'}
     else{agentRes={source:j.plan.source,review:j.plan.review,trace:j.trace||[],answer:j.plan.answer||''};const note=j.error?j.error+' Showing the rule-based review.':'';draw();if(note){$('amsg').textContent=note;$('amsg').style.display='block'}}
   }catch(e){msg.textContent='Could not reach the backend.';msg.style.display='block'}
@@ -113,6 +172,7 @@ async function runAgent(){
 }
 function connect(){const u=$('apiurl').value.trim();if(!/^https?:\/\//.test(u))return;try{localStorage.setItem('fx_api',u)}catch(e){}setApi(u)}
 (function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('fx_api',q)}else if(!u)u=localStorage.getItem('fx_api')||''}catch(e){}api=u.replace(/\/$/,'');if(!api){fetch(location.origin+'/api/agent').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&typeof j.enabled==='boolean')setApi(location.origin)}).catch(function(){})}$('wo').value=DOMAIN.SAMPLE.examples[0].text;check()})();
+(function restore(){const link=lsg('link'),saved=lsg('data'),label=lsg('label');if(link){$('wolink').value=link;readLink(link).then(ok=>{if(!ok&&saved)loadExport(saved,label||'Saved file','')})}else if(saved)loadExport(saved,label||'Saved file','')})();
 </script>
 </body>
 </html>
