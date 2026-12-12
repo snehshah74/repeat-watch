@@ -1,0 +1,52 @@
+Work Order #,Site,Category,Equipment,Description,Status,Created,Completed,Vendor,Invoice Total
+WO-6201,Store 52,Refrigeration,Reach-in freezer,Freezer door gasket torn,Completed,2026-12-06,2026-12-07,ColdChain Pros,240
+WO-6202,Store 52,Refrigeration,Reach-in freezer,Freezer not holding temp,Completed,2026-11-27,2026-11-28,ColdChain Pros,380
+WO-6203,Store 52,Refrigeration,Reach-in freezer,Freezer warm again,Completed,2026-11-14,2026-11-15,North Star HVAC,410
+WO-6204,Store 140,HVAC,Rooftop unit,RTU tripping breaker,Completed,2026-12-03,2026-12-04,North Star HVAC,460
+WO-6205,Store 140,HVAC,Rooftop unit,RTU breaker trips again,Completed,2026-11-23,2026-11-24,North Star HVAC,520
+WO-6206,Store 9,Kitchen,Dishwasher,Dishwasher leaking,Completed,2026-12-01,2026-12-02,FixIt Kitchen,300
+WO-6207,Store 9,Kitchen,Dishwasher,Dishwasher leak at hose,Completed,2026-11-19,2026-11-20,FixIt Kitchen,275
+WO-6208,Store 9,Kitchen,Dishwasher,Dish machine leaking,Completed,2026-11-06,2026-11-07,Metro Service,340
+WO-6209,Store 77,Doors,Automatic door,Door will not close,Completed,2026-12-04,2026-12-05,Gateway Doors,210
+WO-6210,Store 77,Doors,Automatic door,Auto door stuck,Completed,2026-09-26,2026-09-27,Gateway Doors,230
+WO-6211,Store 95,Electrical,Outlet,Outlet dead,Completed,2026-11-07,2026-11-08,FixIt Kitchen,481
+WO-6212,Store 173,Pest,Kitchen,Roaches seen,Completed,2026-09-10,2026-09-11,Bright Electric,427
+WO-6213,Store 53,General,Wall,Drywall patch,Completed,2026-11-05,2026-11-06,Metro Service,199
+WO-6214,Store 42,Lighting,Exit sign,Exit sign out,Completed,2026-10-01,2026-10-02,Gateway Doors,197
+WO-6215,Store 156,Plumbing,Floor drain,Drain slow,Completed,2026-10-29,2026-10-30,ColdChain Pros,467
+WO-6216,Store 186,Electrical,Outlet,Outlet dead,Completed,2026-10-25,2026-10-26,North Star HVAC,222
+WO-6217,Store 98,Electrical,Outlet,Outlet dead,Completed,2026-09-28,2026-09-29,North Star HVAC,430
+WO-6218,Store 186,Pest,Kitchen,Roaches seen,Completed,2026-10-24,2026-10-25,Metro Service,193
+WO-6219,Store 172,General,Wall,Drywall patch,Completed,2026-09-19,2026-09-20,ColdChain Pros,154
+WO-6220,Store 185,Cleaning,Floor,Deep clean,Completed,2026-12-07,2026-12-08,Metro Service,350
+WO-6221,Store 66,Pest,Kitchen,Roaches seen,Completed,2026-09-17,2026-09-18,FixIt Kitchen,112
+WO-6222,Store 128,Lighting,Exit sign,Exit sign out,Completed,2026-10-09,2026-10-10,ColdChain Pros,392
+WO-6223,Store 110,Pest,Kitchen,Roaches seen,Completed,2026-09-30,2026-10-01,FixIt Kitchen,127
+WO-6224,Store 37,General,Wall,Drywall patch,Completed,2026-09-10,2026-09-11,North Star HVAC,172
+WO-6225,Store 62,Cleaning,Floor,Deep clean,Completed,2026-09-05,2026-09-06,FixIt Kitchen,480
+WO-6226,Store 26,Pest,Kitchen,Roaches seen,Completed,2026-12-06,2026-12-07,Gateway Doors,328
+WO-6227,Store 37,Cleaning,Floor,Deep clean,Completed,2026-10-10,2026-10-11,Metro Service,271
+WO-6228,Store 130,Lighting,Exit sign,Exit sign out,Completed,2026-11-27,2026-11-28,North Star HVAC,292
+WO-6229,Store 172,Lighting,Exit sign,Exit sign out,Completed,2026-11-07,2026-11-08,Bright Electric,244
+WO-6230,Store 55,Pest,Kitchen,Roaches seen,Completed,2026-11-16,2026-11-17,ColdChain Pros,432
+WO-6231,Store 94,Cleaning,Floor,Deep clean,Completed,2026-10-11,2026-10-12,ColdChain Pros,388
+WO-6232,Store 114,Lighting,Exit sign,Exit sign out,Completed,2026-09-21,2026-09-22,ColdChain Pros,132
+WO-6233,Store 178,General,Wall,Drywall patch,Completed,2026-10-25,2026-10-26,FixIt Kitchen,129
+WO-6234,Store 17,General,Wall,Drywall patch,Completed,2026-09-26,2026-09-27,Gateway Doors,384
+WO-6235,Store 173,Lighting,Exit sign,Exit sign out,Completed,2026-12-07,2026-12-08,FixIt Kitchen,458
+WO-6236,Store 11,Cleaning,Floor,Deep clean,Completed,2026-11-01,2026-11-02,FixIt Kitchen,363
+WO-6237,Store 31,General,Wall,Drywall patch,Completed,2026-12-01,2026-12-02,FixIt Kitchen,390
+WO-6238,Store 32,Electrical,Outlet,Outlet dead,Completed,2026-11-21,2026-11-22,Bright Electric,259
+WO-6239,Store 130,Cleaning,Floor,Deep clean,Completed,2026-09-07,2026-09-08,FixIt Kitchen,392
+WO-6240,Store 123,Plumbing,Floor drain,Drain slow,Completed,2026-11-08,2026-11-09,ColdChain Pros,323
+WO-6241,Store 162,Cleaning,Floor,Deep clean,Completed,2026-09-22,2026-09-23,Bright Electric,276
+WO-6242,Store 166,Pest,Kitchen,Roaches seen,Completed,2026-10-09,2026-10-10,North Star HVAC,360
+WO-6243,Store 168,Plumbing,Floor drain,Drain slow,Completed,2026-10-08,2026-10-09,Bright Electric,138
+WO-6244,Store 158,Cleaning,Floor,Deep clean,Completed,2026-09-13,2026-09-14,FixIt Kitchen,214
+WO-6245,Store 134,Lighting,Exit sign,Exit sign out,Completed,2026-11-16,2026-11-17,Gateway Doors,397
+WO-6246,Store 75,Electrical,Outlet,Outlet dead,Completed,2026-10-06,2026-10-07,North Star HVAC,272
+WO-6247,Store 144,Cleaning,Floor,Deep clean,Completed,2026-10-20,2026-10-21,Metro Service,148
+WO-6248,Store 37,General,Wall,Drywall patch,Completed,2026-09-19,2026-09-20,ColdChain Pros,469
+WO-6249,Store 146,Cleaning,Floor,Deep clean,Completed,2026-11-26,2026-11-27,Metro Service,281
+WO-6250,Store 86,Plumbing,Floor drain,Drain slow,Completed,2026-10-13,2026-10-14,Metro Service,453
+WO-6251,Store 52,Lighting,Menu board,Menu board flickering,Dispatched,2026-12-07,,,
