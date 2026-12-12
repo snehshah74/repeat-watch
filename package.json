@@ -1,3 +1,3 @@
-{ "name": "fexa-desk", "version": "1.0.0", "private": true, "description": "Work order desk: duplicate check, repeat-visit risk and a verified-visit checklist for a new facilities work order, with an agent.",
+{ "name": "work-order-desk", "version": "1.0.0", "private": true, "description": "Work order desk: duplicate check, repeat-visit risk and a verified-visit checklist for a new facilities work order, with an agent.",
   "scripts": { "build": "node build-pages.js", "test": "node test/run.js && node test/agent.js", "start": "node build-pages.js && node server.js" },
   "engines": { "node": ">=18" } }

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: fexa-desk
+    name: work-order-desk
     runtime: node
     plan: free
     buildCommand: npm run build

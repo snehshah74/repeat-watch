@@ -1,6 +1,6 @@
-# Try it: Work order desk (Fexa)
+# Try it: Work order desk
 
-Live page: https://fexa-repeat-watch.snehshah74.workers.dev
+Live page: the address of your deployed Worker
 
 Demo file: work-orders-demo.csv
 
